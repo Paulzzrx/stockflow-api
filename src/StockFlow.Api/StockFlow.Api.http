@@ -1,0 +1,135 @@
+# Quick manual testing for StockFlow. Works with the VS Code REST Client extension and Visual Studio / Rider.
+# Run the API in Development first: dotnet run --project src/StockFlow.Api
+# Demo accounts come from the development seed (appsettings.Development.json); the password is a public demo value.
+
+@baseUrl = http://localhost:5080
+@api = {{baseUrl}}/api/v1
+
+### Health
+GET {{baseUrl}}/health
+
+### Log in as the demo manager
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "manager@stockflow.local",
+  "password": "Demo@12345"
+}
+
+###
+@accessToken = {{login.response.body.$.accessToken}}
+@refreshToken = {{login.response.body.$.refreshToken}}
+
+### Who am I
+GET {{api}}/auth/me
+Authorization: Bearer {{accessToken}}
+
+### Rotate the refresh token
+POST {{api}}/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
+}
+
+### Register a new account (gets the Viewer role)
+POST {{api}}/auth/register
+Content-Type: application/json
+
+{
+  "email": "jane.doe@example.com",
+  "password": "Sample@2026",
+  "fullName": "Jane Doe"
+}
+
+### List categories
+GET {{api}}/categories
+Authorization: Bearer {{accessToken}}
+
+### List warehouses
+# @name warehouses
+GET {{api}}/warehouses
+Authorization: Bearer {{accessToken}}
+
+###
+@warehouseId = {{warehouses.response.body.$[0].id}}
+
+### Search products: low stock first page, sorted by price descending
+# @name products
+GET {{api}}/products?search=&lowStock=false&sortBy=UnitPrice&descending=true&page=1&pageSize=10
+Authorization: Bearer {{accessToken}}
+
+###
+@productId = {{products.response.body.$.items[0].id}}
+
+### Stock of one product per warehouse
+GET {{api}}/products/{{productId}}/stock
+Authorization: Bearer {{accessToken}}
+
+### Receive stock
+POST {{api}}/stock/receipts
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "productId": "{{productId}}",
+  "warehouseId": "{{warehouseId}}",
+  "quantity": 10,
+  "reason": "Purchase order delivery",
+  "reference": "PO-1001"
+}
+
+### Create a draft sales order
+# @name order
+POST {{api}}/orders
+Authorization: Bearer {{accessToken}}
+Content-Type: application/json
+
+{
+  "customerName": "ACME Ltda",
+  "warehouseId": "{{warehouseId}}",
+  "lines": [
+    { "productId": "{{productId}}", "quantity": 2 }
+  ]
+}
+
+###
+@orderId = {{order.response.body.$.id}}
+
+### Confirm (reserves stock)
+POST {{api}}/orders/{{orderId}}/confirm
+Authorization: Bearer {{accessToken}}
+
+### Ship (issues the reserved stock)
+POST {{api}}/orders/{{orderId}}/ship
+Authorization: Bearer {{accessToken}}
+
+### Stock ledger of the product
+GET {{api}}/stock/movements?productId={{productId}}
+Authorization: Bearer {{accessToken}}
+
+### Import products from CSV
+POST {{api}}/products/import
+Authorization: Bearer {{accessToken}}
+Content-Type: multipart/form-data; boundary=StockFlowBoundary
+
+--StockFlowBoundary
+Content-Disposition: form-data; name="file"; filename="products.csv"
+Content-Type: text/csv
+
+< ../../samples/products-import.csv
+--StockFlowBoundary--
+
+### Reports
+GET {{api}}/reports/low-stock
+Authorization: Bearer {{accessToken}}
+
+###
+GET {{api}}/reports/inventory-valuation
+Authorization: Bearer {{accessToken}}
+
+###
+GET {{api}}/reports/top-selling?top=5
+Authorization: Bearer {{accessToken}}

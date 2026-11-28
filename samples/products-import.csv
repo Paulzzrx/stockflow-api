@@ -1,0 +1,8 @@
+sku,name,description,category,supplier,unit_price,reorder_level
+ELEC-HS-010,USB-C Headset,"Noise cancelling, foldable",Electronics,TechSource Distribution,259.90,8
+ELEC-CB-011,HDMI Cable 2m,4K 60Hz,Electronics,TechSource Distribution,39.90,30
+OFF-NB-010,Spiral Notebook,"A5, 96 sheets",Office Supplies,PaperCo,18.50,40
+OFF-ST-011,Stapler,Metal desk stapler,Office Supplies,PaperCo,54.00,10
+BAD SKU,Invalid Sku Example,Rejected: SKU contains a space,Electronics,TechSource Distribution,10.00,5
+ELEC-WC-012,Webcam Full HD,,Electronics,Unknown Supplier,199.00,5
+OFF-PP-013,Price Error Example,Rejected: negative price,Office Supplies,PaperCo,-3.00,5
