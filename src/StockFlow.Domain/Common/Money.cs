@@ -10,7 +10,8 @@ public readonly record struct Money : IComparable<Money>
 {
     public const int DecimalPlaces = 2;
 
-    private Money(decimal amount) => Amount = amount;
+    // Adding 0.00m normalizes the scale, so amounts always carry two decimal places (12.5 becomes 12.50).
+    private Money(decimal amount) => Amount = decimal.Round(amount, DecimalPlaces) + 0.00m;
 
     public static Money Zero => new(0m);
 
@@ -31,7 +32,7 @@ public readonly record struct Money : IComparable<Money>
         return new Money(amount);
     }
 
-    public static Money FromCents(long cents) => From(cents / 100m);
+    public static Money FromCents(long cents) => From(cents * 0.01m);
 
     public long ToCents() => decimal.ToInt64(Amount * 100m);
 
