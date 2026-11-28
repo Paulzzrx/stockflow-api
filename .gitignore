@@ -1,0 +1,36 @@
+# Build output
+bin/
+obj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
+
+# Test and coverage output
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+coverage*.xml
+coverage*.json
+
+# Local databases
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+
+# Secrets and local configuration
+.env
+appsettings.*.local.json
+secrets.json
+
+# IDE and OS files
+.vs/
+.vscode/
+.idea/
+*.user
+*.suo
+*.swp
+.DS_Store
+Thumbs.db
