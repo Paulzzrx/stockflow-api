@@ -12,5 +12,5 @@ public interface IReportQueries
 
     Task<IReadOnlyList<StockValuationRow>> GetStockValuationRowsAsync(CancellationToken cancellationToken = default);
 
-    Task<IReadOnlyList<ShippedLineRow>> GetShippedLinesAsync(DateTime from, DateTime to, CancellationToken cancellationToken = default);
+    Task<IReadOnlyList<ShippedLineRow>> GetShippedLinesAsync(DateTime fromUtc, DateTime toUtc, CancellationToken cancellationToken = default);
 }
