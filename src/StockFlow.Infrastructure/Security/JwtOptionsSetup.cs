@@ -7,20 +7,30 @@ namespace StockFlow.Infrastructure.Security;
 
 /// <summary>
 /// In Development only, generates an ephemeral signing key when none is configured so the API
-/// runs out of the box. Tokens issued with it become invalid when the process restarts.
+/// runs out of the box. The key is created once per process, so every options instance shares it;
+/// tokens issued with it become invalid when the process restarts.
 /// </summary>
-internal sealed partial class DevelopmentSigningKeySetup(IHostEnvironment environment, ILogger<DevelopmentSigningKeySetup> logger)
-    : IPostConfigureOptions<JwtOptions>
+internal sealed partial class DevelopmentSigningKeySetup : IPostConfigureOptions<JwtOptions>
 {
+    private readonly IHostEnvironment _environment;
+    private readonly Lazy<string> _ephemeralKey;
+
+    public DevelopmentSigningKeySetup(IHostEnvironment environment, ILogger<DevelopmentSigningKeySetup> logger)
+    {
+        _environment = environment;
+        _ephemeralKey = new Lazy<string>(() =>
+        {
+            LogEphemeralKey(logger);
+            return Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
+        });
+    }
+
     public void PostConfigure(string? name, JwtOptions options)
     {
-        if (!string.IsNullOrWhiteSpace(options.SigningKey) || !environment.IsDevelopment())
+        if (string.IsNullOrWhiteSpace(options.SigningKey) && _environment.IsDevelopment())
         {
-            return;
+            options.SigningKey = _ephemeralKey.Value;
         }
-
-        options.SigningKey = Convert.ToBase64String(RandomNumberGenerator.GetBytes(64));
-        LogEphemeralKey(logger);
     }
 
     [LoggerMessage(
